@@ -30,7 +30,7 @@ workaround already in place, where one exists).
 | GPU-accelerated key recovery (`NativeRecover`) | 🔨 | CPU path works; Metal (via wgpu) acceleration is a follow-on (`--no-default-features` today). |
 | **Transmit**: Replay / car buttons / Send-next-code | ✅ (via Flipper) | `kat_tx_actions` + `kat_tx_plan`; rolling-code advance handled. HackRF TX blocked (see above). |
 | Fixed-code recognizers (Nexus/TFA, Princeton, CAME, Nice FLO) | 🔨 | Small Kotlin recognizer to re-implement in Swift (`kat_fob_decode` covers the core part). |
-| Paste / import a frame to decode (`.sub`, hex, `.fob`) | 🔨 | `kat_fob_decode` ready; needs an import screen. |
+| Paste / import a frame to decode (`.sub`, hex, `.fob`) | ✅ | Import picker on Signals: `.sub`/`.fob`/hex decoded through the core, library JSON merged by identity; export shares the whole library. |
 
 ## Signals, library, history
 
@@ -58,7 +58,7 @@ workaround already in place, where one exists).
 
 | Capability | iOS status | Notes |
 |---|---|---|
-| Frequency hopping (fixed dwell) | 🔨 | NetRF retune supports it; port `HopSchedule`/`HopDisplay`/`HopReview`. |
+| Frequency hopping (fixed dwell) | ✅ | Sweeps the common bands (300–915 MHz) with a configurable dwell while the pipeline keeps decoding. |
 | Dual / Triple RX | 🔨→partial | Needs two radios; NetRF is single-device on iOS, so Dual via HackRF+Flipper-BLE only. |
 | Sweep | 🔨 | `SweepControls`, `SweepPlan` |
 | RF lab measurement | 🔨 | `LabMeasurement`, `LabReceiver`, `LabReport`, `RfLabDialog` |
@@ -77,7 +77,7 @@ workaround already in place, where one exists).
 |---|---|---|
 | Encrypted session vault (AES-GCM, Keystore) | 🔨 | iOS: Keychain + CryptoKit. `Vault`, `VaultUi`, `VaultStyle`, `PinEnvelope` |
 | App lock (PIN/biometric) | 🔨 | iOS: LocalAuthentication. `AppLock`, `LockedFiles` |
-| Themes / appearance | 🔨 | `WorkspaceThemes`, `Appearance`, `ColorPalette` |
+| Themes / appearance | ✅ | Light/dark/system theme + accent colour, persisted and applied app-wide. |
 | Settings (radio, demod, gains, TX power, toggles) | 🔨 | spread across `MainActivity`, `Demodulation`, `RxGain`, `AdaptiveGain` |
 | Check for updates | 🔨 | `OfficialUpdates` |
 | Long-Range Remote RX over MQTT | 🔨 | `RemoteRx`, `RemoteSetup`, `RemoteJournal`, `DeviceLinks` |
