@@ -51,8 +51,21 @@ final class NetRFReceiver: ObservableObject {
     /// AM (OOK) vs FM (2-FSK) demodulation for identifying bursts.
     @Published var fm = false
 
+    // MARK: Frequency hopping
+    /// The common car/gate/sensor bands KAT sweeps when it doesn't know a remote's frequency.
+    static let defaultHopSet: [UInt32] = [
+        300_000_000, 303_875_000, 310_000_000, 315_000_000, 318_000_000,
+        390_000_000, 418_000_000, 433_420_000, 433_920_000, 434_420_000,
+        868_350_000, 915_000_000,
+    ]
+    @Published var hopSet: [UInt32] = NetRFReceiver.defaultHopSet
+    @Published var dwellMs: UInt32 = 1500
+    @Published private(set) var hopping = false
+    @Published private(set) var hopIndex = 0
+
     private var handle: OpaquePointer?
     private var pumping = false
+    private var hopTask: Task<Void, Never>?
     private let queue = DispatchQueue(label: "app.katmobile.netrf", qos: .userInitiated)
 
     func start() {
@@ -83,6 +96,7 @@ final class NetRFReceiver: ObservableObject {
     }
 
     func stop() {
+        stopHopping()
         pumping = false
         if let h = handle { kat_netrf_close(h); handle = nil }
         state = .idle
@@ -95,6 +109,29 @@ final class NetRFReceiver: ObservableObject {
         guard let h = handle else { return }
         let box = RawHandle(ptr: h)
         queue.async { _ = kat_netrf_tune(box.ptr, hz) }
+    }
+
+    /// Sweep `hopSet`, dwelling `dwellMs` on each band, retuning the HackRF in place. The pump loop keeps
+    /// decoding across hops, so a remote on any band in the set is caught without the user guessing the
+    /// frequency — the same hopper the Android app offers when the band is unknown.
+    func startHopping() {
+        guard !hopSet.isEmpty, state == .receiving, !hopping else { return }
+        hopping = true
+        hopTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            while !Task.isCancelled, self.hopping, self.state == .receiving {
+                let hz = self.hopSet[self.hopIndex % self.hopSet.count]
+                self.tune(to: hz)
+                try? await Task.sleep(nanoseconds: UInt64(max(250, self.dwellMs)) * 1_000_000)
+                self.hopIndex = (self.hopIndex + 1) % self.hopSet.count
+            }
+        }
+    }
+
+    func stopHopping() {
+        hopping = false
+        hopTask?.cancel()
+        hopTask = nil
     }
 
     func clear() { captures.removeAll() }

@@ -39,6 +39,20 @@ struct ReceiveView: View {
                     }
                 }
 
+                Section {
+                    Toggle(isOn: Binding(get: { receiver.hopping },
+                                         set: { $0 ? receiver.startHopping() : receiver.stopHopping() })) {
+                        Label("Sweep bands", systemImage: "antenna.radiowaves.left.and.right")
+                    }
+                    .disabled(receiver.state != .receiving)
+                    if receiver.hopping {
+                        LabeledContent("Now on",
+                                       value: String(format: "%.3f MHz", Double(receiver.hopSet[receiver.hopIndex % receiver.hopSet.count]) / 1e6))
+                    }
+                    Stepper("Dwell \(receiver.dwellMs) ms", value: $receiver.dwellMs, in: 250...5000, step: 250)
+                } header: { Text("Frequency hopping") }
+                footer: { Text("Cycles the common car, gate and sensor bands when you don't know a remote's frequency.") }
+
                 if let stats = receiver.stats, receiver.state == .receiving {
                     Section("Link") {
                         LabeledContent("Dropped packets", value: "\(stats.droppedPackets)")
