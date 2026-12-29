@@ -17,11 +17,14 @@ struct KATApp: App {
 struct ContentView: View {
     @StateObject private var receiver = NetRFReceiver()
     @StateObject private var flipper = FlipperBluetooth()
+    @StateObject private var store = SignalStore()
 
     var body: some View {
         TabView {
             ReceiveView(receiver: receiver, flipper: flipper)
                 .tabItem { Label("Receive", systemImage: "antenna.radiowaves.left.and.right") }
+            SignalsView(store: store, flipper: flipper)
+                .tabItem { Label("Signals", systemImage: "square.stack.3d.up") }
             FlipperView(flipper: flipper)
                 .tabItem { Label("Flipper", systemImage: "dot.radiowaves.up.forward") }
             AnalyzeView(flipper: flipper)
@@ -31,5 +34,6 @@ struct ContentView: View {
             AboutView()
                 .tabItem { Label("About", systemImage: "info.circle") }
         }
+        .onAppear { receiver.store = store }
     }
 }

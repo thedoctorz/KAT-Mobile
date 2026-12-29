@@ -38,6 +38,9 @@ final class NetRFReceiver: ObservableObject {
     @Published private(set) var captures: [Capture] = []
     @Published private(set) var stats: NetRfStats?
 
+    /// The persisted library; each new capture is folded into it (grouped by identity).
+    weak var store: SignalStore?
+
     /// HackRF receive settings.
     @Published var deviceIP = "10.77.0.1"
     @Published var frequencyHz: UInt32 = 433_920_000
@@ -121,7 +124,10 @@ final class NetRFReceiver: ObservableObject {
                 self.signalActive = out.active
                 self.powerDb = out.powerDb
                 self.stats = stats
-                if !newCaptures.isEmpty { self.captures.insert(contentsOf: newCaptures, at: 0) }
+                if !newCaptures.isEmpty {
+                    self.captures.insert(contentsOf: newCaptures, at: 0)
+                    for cap in newCaptures { self.store?.ingest(cap) }
+                }
                 if self.captures.count > 200 { self.captures.removeLast(self.captures.count - 200) }
                 // Keep the loop responsive but not a busy-spin when idle.
                 try? await Task.sleep(nanoseconds: newCaptures.isEmpty && !out.active ? 60_000_000 : 5_000_000)
