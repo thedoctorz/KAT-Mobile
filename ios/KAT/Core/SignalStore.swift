@@ -49,14 +49,18 @@ final class SignalStore: ObservableObject {
     // MARK: Persistence
 
     private func load() {
-        guard let data = try? Data(contentsOf: url),
-              let list = try? JSONDecoder().decode([StoredSignal].self, from: data) else { return }
+        guard let onDisk = try? Data(contentsOf: url) else { return }
+        // Sealed (AES-GCM) by default; fall back to a plaintext file written by an earlier build.
+        let json = Vault.open(onDisk) ?? onDisk
+        guard let list = try? JSONDecoder().decode([StoredSignal].self, from: json) else { return }
         signals = list.sorted { $0.lastSeen > $1.lastSeen }
     }
 
     private func save() {
-        guard let data = try? JSONEncoder().encode(signals) else { return }
-        try? data.write(to: url, options: .atomic)
+        guard let json = try? JSONEncoder().encode(signals) else { return }
+        // Encrypt at rest; if the Keychain is somehow unavailable, keep working with plaintext.
+        let blob = Vault.seal(json) ?? json
+        try? blob.write(to: url, options: .atomic)
     }
 
     // MARK: Identity (mirrors Android Capture.identity)
