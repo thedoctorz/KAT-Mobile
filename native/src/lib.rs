@@ -12,6 +12,10 @@ pub mod rtlsdr;
 pub mod mobile_rtlsdr;
 pub mod mobile_flipper;
 pub mod mobile_ble;
+/// NetRF client: a HackRF reached over USB-Ethernet (used on iOS, where USB is not directly drivable).
+pub mod netrf;
+/// C ABI for the iOS (Swift) app; the Android app uses the JNI exports instead.
+pub mod capi;
 /// KAT's `.fob` files.
 pub use kat_core::export::fob as interop_fob;
 

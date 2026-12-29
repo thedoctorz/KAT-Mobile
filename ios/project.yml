@@ -1,0 +1,47 @@
+name: KAT
+options:
+  bundleIdPrefix: io.karazajac
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    # The KAT core is a static library; it links in, nothing to embed/sign.
+    SWIFT_OBJC_BRIDGING_HEADER: KAT/KAT-Bridging-Header.h
+    HEADER_SEARCH_PATHS:
+      - $(SRCROOT)/KatCore/include
+    # Rust std's networking references the resolver; link it to satisfy the static lib.
+    OTHER_LDFLAGS:
+      - -lresolv
+
+targets:
+  KAT:
+    type: application
+    platform: iOS
+    sources:
+      - path: KAT
+    dependencies:
+      - framework: KatCore/KatCore.xcframework
+        embed: false
+      - sdk: CoreBluetooth.framework
+      - sdk: Security.framework
+      - sdk: SystemConfiguration.framework
+      - sdk: CoreFoundation.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.karazajac.katmobile.ios
+        PRODUCT_NAME: KAT
+        MARKETING_VERSION: "2.5.1"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: KAT
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
+        # Local network: the NetRF HackRF is a USB-C network peer at 10.77.0.1.
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "KAT reaches a HackRF running NetRF firmware over the USB-C network link."
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "KAT connects to a Flipper Zero over Bluetooth to receive and transmit sub-GHz signals."
