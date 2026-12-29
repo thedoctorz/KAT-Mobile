@@ -12,6 +12,27 @@ final class KatSettings: ObservableObject {
         var id: String { rawValue }
     }
 
+    /// Light/dark override, as the Android app's theme setting.
+    enum Appearance: String, Codable, CaseIterable, Identifiable {
+        case system = "System", light = "Light", dark = "Dark"
+        var id: String { rawValue }
+        var colorScheme: ColorScheme? {
+            switch self { case .system: return nil; case .light: return .light; case .dark: return .dark }
+        }
+    }
+
+    /// Accent colour for controls and highlights.
+    enum Accent: String, Codable, CaseIterable, Identifiable {
+        case green = "Green", blue = "Blue", orange = "Orange", red = "Red", purple = "Purple", teal = "Teal"
+        var id: String { rawValue }
+        var color: Color {
+            switch self {
+            case .green: return .green; case .blue: return .blue; case .orange: return .orange
+            case .red: return .red; case .purple: return .purple; case .teal: return .teal
+            }
+        }
+    }
+
     // Radio (HackRF over NetRF)
     @Published var sampleRate: UInt32 { didSet { save() } }
     @Published var lnaDb: UInt8 { didSet { save() } }
@@ -37,6 +58,10 @@ final class KatSettings: ObservableObject {
     @Published var keepScreenOn: Bool { didSet { applyScreen(); save() } }
     @Published var appLock: Bool { didSet { save() } }
 
+    // Appearance
+    @Published var appearance: Appearance { didSet { save() } }
+    @Published var accent: Accent { didSet { save() } }
+
     static let sampleRates: [UInt32] = [2_000_000, 4_000_000, 8_000_000, 10_000_000, 16_000_000, 20_000_000]
     static let amPresets = ["AM270", "AM650"]
     static let fmPresets = ["FM238", "FM476", "F3", "F4"]
@@ -51,6 +76,7 @@ final class KatSettings: ObservableObject {
         flipperAmPreset = s.flipperAmPreset; flipperFmPreset = s.flipperFmPreset; flipperPeakDbm = s.flipperPeakDbm
         ignoreDuplicates = s.ignoreDuplicates; showUnknown = s.showUnknown
         psaKeySearch = s.psaKeySearch; keepScreenOn = s.keepScreenOn; appLock = s.appLock
+        appearance = s.appearance; accent = s.accent
         applyScreen()
     }
 
@@ -90,6 +116,8 @@ final class KatSettings: ObservableObject {
         var psaKeySearch = true
         var keepScreenOn = true
         var appLock = false
+        var appearance: Appearance = .system
+        var accent: Accent = .green
     }
 
     private static func load() -> Snapshot {
@@ -103,7 +131,8 @@ final class KatSettings: ObservableObject {
                          txVga: txVga, txAmp: txAmp, flipperExternal: flipperExternal, flipperFm: flipperFm,
                          flipperAmPreset: flipperAmPreset, flipperFmPreset: flipperFmPreset, flipperPeakDbm: flipperPeakDbm,
                          ignoreDuplicates: ignoreDuplicates, showUnknown: showUnknown,
-                         psaKeySearch: psaKeySearch, keepScreenOn: keepScreenOn, appLock: appLock)
+                         psaKeySearch: psaKeySearch, keepScreenOn: keepScreenOn, appLock: appLock,
+                         appearance: appearance, accent: accent)
         if let data = try? JSONEncoder().encode(s) { UserDefaults.standard.set(data, forKey: Self.key) }
     }
 }

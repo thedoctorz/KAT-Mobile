@@ -51,6 +51,8 @@ struct ContentView: View {
             LockCurtain { lock.authenticate() }
         }
         }
+        .tint(settings.accent.color)
+        .preferredColorScheme(settings.appearance.colorScheme)
         .onChange(of: scenePhase) { phase in
             if phase == .active { lock.authenticate() }
             if phase == .background { lock.refresh() }

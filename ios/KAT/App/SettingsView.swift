@@ -53,6 +53,17 @@ struct SettingsView: View {
                 Toggle("Keep screen on", isOn: $settings.keepScreenOn)
             }
 
+            Section("Appearance") {
+                Picker("Theme", selection: $settings.appearance) {
+                    ForEach(KatSettings.Appearance.allCases) { Text($0.rawValue).tag($0) }
+                }
+                Picker("Accent", selection: $settings.accent) {
+                    ForEach(KatSettings.Accent.allCases) { a in
+                        Label { Text(a.rawValue) } icon: { Image(systemName: "circle.fill").foregroundStyle(a.color) }.tag(a)
+                    }
+                }
+            }
+
             Section {
                 Toggle("App Lock (Face ID / passcode)", isOn: $settings.appLock)
             } footer: {
