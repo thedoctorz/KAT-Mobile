@@ -18,10 +18,11 @@ struct ContentView: View {
     @StateObject private var receiver = NetRFReceiver()
     @StateObject private var flipper = FlipperBluetooth()
     @StateObject private var store = SignalStore()
+    @StateObject private var settings = KatSettings()
 
     var body: some View {
         TabView {
-            ReceiveView(receiver: receiver, flipper: flipper)
+            ReceiveView(receiver: receiver, flipper: flipper, settings: settings)
                 .tabItem { Label("Receive", systemImage: "antenna.radiowaves.left.and.right") }
             SignalsView(store: store, flipper: flipper)
                 .tabItem { Label("Signals", systemImage: "square.stack.3d.up") }
@@ -29,11 +30,12 @@ struct ContentView: View {
                 .tabItem { Label("Flipper", systemImage: "dot.radiowaves.up.forward") }
             AnalyzeView(flipper: flipper)
                 .tabItem { Label("Analyze", systemImage: "waveform.badge.magnifyingglass") }
-            CatalogView()
-                .tabItem { Label("Protocols", systemImage: "list.bullet") }
-            AboutView()
-                .tabItem { Label("About", systemImage: "info.circle") }
+            MoreView(settings: settings)
+                .tabItem { Label("More", systemImage: "ellipsis.circle") }
         }
-        .onAppear { receiver.store = store }
+        .onAppear {
+            receiver.store = store
+            settings.apply(to: receiver)
+        }
     }
 }

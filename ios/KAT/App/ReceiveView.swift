@@ -3,6 +3,7 @@ import SwiftUI
 struct ReceiveView: View {
     @ObservedObject var receiver: NetRFReceiver
     @ObservedObject var flipper: FlipperBluetooth
+    @ObservedObject var settings: KatSettings
     @State private var selfTest: SelfTest.Result?
     @State private var freqMHz = "433.92"
 
@@ -32,7 +33,7 @@ struct ReceiveView: View {
                     case .connecting:
                         HStack { ProgressView(); Text("Connecting…") }
                     default:
-                        Button { if let hz = mhz(freqMHz) { receiver.frequencyHz = hz }; receiver.start() } label: {
+                        Button { settings.apply(to: receiver); if let hz = mhz(freqMHz) { receiver.frequencyHz = hz }; receiver.start() } label: {
                             Label("Start receiving", systemImage: "play.fill")
                         }
                     }
