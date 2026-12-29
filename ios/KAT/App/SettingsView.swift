@@ -52,6 +52,12 @@ struct SettingsView: View {
             Section("Display") {
                 Toggle("Keep screen on", isOn: $settings.keepScreenOn)
             }
+
+            Section {
+                Toggle("App Lock (Face ID / passcode)", isOn: $settings.appLock)
+            } footer: {
+                Text("Require Face ID, Touch ID or your passcode to open the app. The saved session is always encrypted at rest.")
+            }
         }
         .navigationTitle("Settings")
     }

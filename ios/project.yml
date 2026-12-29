@@ -45,3 +45,4 @@ targets:
         # Local network: the NetRF HackRF is a USB-C network peer at 10.77.0.1.
         INFOPLIST_KEY_NSLocalNetworkUsageDescription: "KAT reaches a HackRF running NetRF firmware over the USB-C network link."
         INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "KAT connects to a Flipper Zero over Bluetooth to receive and transmit sub-GHz signals."
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "KAT uses Face ID to unlock the app when App Lock is on."

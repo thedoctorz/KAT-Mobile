@@ -18,9 +18,18 @@ struct ContentView: View {
     @StateObject private var receiver = NetRFReceiver()
     @StateObject private var flipper = FlipperBluetooth()
     @StateObject private var store = SignalStore()
-    @StateObject private var settings = KatSettings()
+    @StateObject private var settings: KatSettings
+    @StateObject private var lock: AppLock
+    @Environment(\.scenePhase) private var scenePhase
+
+    init() {
+        let settings = KatSettings()
+        _settings = StateObject(wrappedValue: settings)
+        _lock = StateObject(wrappedValue: AppLock(enabled: { settings.appLock }))
+    }
 
     var body: some View {
+        ZStack {
         TabView {
             ReceiveView(receiver: receiver, flipper: flipper, settings: settings)
                 .tabItem { Label("Receive", systemImage: "antenna.radiowaves.left.and.right") }
@@ -36,6 +45,15 @@ struct ContentView: View {
         .onAppear {
             receiver.store = store
             settings.apply(to: receiver)
+        }
+
+        if lock.locked {
+            LockCurtain { lock.authenticate() }
+        }
+        }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active { lock.authenticate() }
+            if phase == .background { lock.refresh() }
         }
     }
 }

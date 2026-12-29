@@ -35,6 +35,7 @@ final class KatSettings: ObservableObject {
     @Published var showUnknown: Bool { didSet { save() } }
     @Published var psaKeySearch: Bool { didSet { save() } }
     @Published var keepScreenOn: Bool { didSet { applyScreen(); save() } }
+    @Published var appLock: Bool { didSet { save() } }
 
     static let sampleRates: [UInt32] = [2_000_000, 4_000_000, 8_000_000, 10_000_000, 16_000_000, 20_000_000]
     static let amPresets = ["AM270", "AM650"]
@@ -49,7 +50,7 @@ final class KatSettings: ObservableObject {
         flipperExternal = s.flipperExternal; flipperFm = s.flipperFm
         flipperAmPreset = s.flipperAmPreset; flipperFmPreset = s.flipperFmPreset; flipperPeakDbm = s.flipperPeakDbm
         ignoreDuplicates = s.ignoreDuplicates; showUnknown = s.showUnknown
-        psaKeySearch = s.psaKeySearch; keepScreenOn = s.keepScreenOn
+        psaKeySearch = s.psaKeySearch; keepScreenOn = s.keepScreenOn; appLock = s.appLock
         applyScreen()
     }
 
@@ -88,6 +89,7 @@ final class KatSettings: ObservableObject {
         var showUnknown = true
         var psaKeySearch = true
         var keepScreenOn = true
+        var appLock = false
     }
 
     private static func load() -> Snapshot {
@@ -101,7 +103,7 @@ final class KatSettings: ObservableObject {
                          txVga: txVga, txAmp: txAmp, flipperExternal: flipperExternal, flipperFm: flipperFm,
                          flipperAmPreset: flipperAmPreset, flipperFmPreset: flipperFmPreset, flipperPeakDbm: flipperPeakDbm,
                          ignoreDuplicates: ignoreDuplicates, showUnknown: showUnknown,
-                         psaKeySearch: psaKeySearch, keepScreenOn: keepScreenOn)
+                         psaKeySearch: psaKeySearch, keepScreenOn: keepScreenOn, appLock: appLock)
         if let data = try? JSONEncoder().encode(s) { UserDefaults.standard.set(data, forKey: Self.key) }
     }
 }
