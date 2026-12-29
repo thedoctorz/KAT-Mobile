@@ -46,6 +46,13 @@ final class SignalStore: ObservableObject {
 
     func clear() { signals.removeAll(); save() }
 
+    /// Replace the whole library (used by library-JSON import after merging) and persist.
+    func replaceAll(_ list: [StoredSignal]) {
+        signals = list
+        if signals.count > 500 { signals.removeLast(signals.count - 500) }
+        save()
+    }
+
     // MARK: Persistence
 
     private func load() {
@@ -105,7 +112,7 @@ struct StoredSignal: Codable, Identifiable, Hashable {
     var decode: Decode
     let integrity: String
     let bits: Int
-    let firstSeen: Date
+    var firstSeen: Date
     var lastSeen: Date
     var repeats: Int
 }

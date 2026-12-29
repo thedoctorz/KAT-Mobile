@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The saved signal library: distinct presets heard, newest first, each with its repeat count, as
 /// the Android app's Signals list. Tapping one opens the same detail view as a live capture (so key
@@ -6,6 +7,9 @@ import SwiftUI
 struct SignalsView: View {
     @ObservedObject var store: SignalStore
     @ObservedObject var flipper: FlipperBluetooth
+
+    @State private var importing = false
+    @State private var importResult: String?
 
     var body: some View {
         NavigationStack {
@@ -36,10 +40,48 @@ struct SignalsView: View {
             }
             .navigationTitle("Signals")
             .toolbar {
+                ToolbarItemGroup(placement: .topBarLeading) {
+                    Button { importing = true } label: { Label("Import", systemImage: "square.and.arrow.down") }
+                }
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button("Clear", role: .destructive) { store.clear() }.disabled(store.signals.isEmpty)
+                    if let lib = store.exportLibrary() {
+                        ShareLink(item: lib) { Label("Export", systemImage: "square.and.arrow.up") }
+                    }
+                    Menu {
+                        Button("Clear library", role: .destructive) { store.clear() }.disabled(store.signals.isEmpty)
+                    } label: { Image(systemName: "ellipsis.circle") }
                 }
             }
+            .fileImporter(isPresented: $importing,
+                          allowedContentTypes: [.json, .plainText, .data, .item],
+                          allowsMultipleSelection: true) { result in
+                handleImport(result)
+            }
+            .alert("Import", isPresented: Binding(get: { importResult != nil },
+                                                  set: { if !$0 { importResult = nil } })) {
+                Button("OK", role: .cancel) { importResult = nil }
+            } message: { Text(importResult ?? "") }
+        }
+    }
+
+    /// Read each picked file (a `.sub`, `.fob`, hex text, or a KAT library `.json`) and fold it into the
+    /// library, then report how many signals were added or merged.
+    private func handleImport(_ result: Result<[URL], Error>) {
+        switch result {
+        case .failure(let error):
+            importResult = error.localizedDescription
+        case .success(let urls):
+            var total = 0, files = 0
+            for url in urls {
+                let scoped = url.startAccessingSecurityScopedResource()
+                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                guard let data = try? Data(contentsOf: url) else { continue }
+                total += store.importData(data, filename: url.lastPathComponent.lowercased())
+                files += 1
+            }
+            importResult = total == 0
+                ? "Nothing to import — no signal was recognised in \(files == 1 ? "that file" : "those files")."
+                : "Imported \(total) signal\(total == 1 ? "" : "s") from \(files) file\(files == 1 ? "" : "s")."
         }
     }
 
